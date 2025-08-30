@@ -1,0 +1,29 @@
+GET http://localhost:8080/api/getcommentsbyid/1
+
+
+###
+
+GET http://localhost:8080/api/question/handlenext/1
+
+###
+GET http://localhost:8080/api/question/2
+
+###
+POST http://localhost:8080/api/addvotecounttodb/3 
+content-type: application/json
+
+{
+   "OptionAorB": "A"
+}
+
+
+###
+POST http://localhost:8080/api/addreplytodb
+content-type: application/json
+
+{
+  "content": "isofs",
+  "parentId":2,
+  "questionId":1,
+  "userId":1
+}
