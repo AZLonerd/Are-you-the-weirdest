@@ -31,7 +31,7 @@ const Nextquestionbutton = () => {
     };
 
     return (
-        <div onClick={nextQuestion} className='btn btn-blue'>Nextquestionbutton</div>
+        <div onClick={nextQuestion} className='btn btn-blue w-fit ml-auto'>Generate Next Question</div>
     )
 }
 

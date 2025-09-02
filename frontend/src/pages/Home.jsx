@@ -13,21 +13,23 @@ const Home = () => {
 
   const amountlife = useLifeStore(state => state.lives)
   const streak = useLifeStore(state => state.streak)
+  const setStreak = useLifeStore(state => state.setStreak)
+  const showStats = useLifeStore(state => state.showquestionStats);
 
   return (
     <div className='h-screen'>
-      <Navbar />
-      <Lifeleft lives={amountlife} />
-
+      <div>
+        <Navbar />
+        <Lifeleft lives={amountlife} />
+      </div>
       <Streak streak={streak} />
-
-      <Questionstats
+      {showStats && <Questionstats
         ifpercentagewithinrange={ifpercentagewithinrange}
         iflifeshoulddecrease={iflifeshoulddecrease}
-      />
+      />}
 
 
-      <Questionlayout setpercentagewithinrange={setpercentagewithinrange} setiflifeshoulddecrease={setiflifeshoulddecrease} />
+      <Questionlayout setpercentagewithinrange={setpercentagewithinrange} setiflifeshoulddecrease={setiflifeshoulddecrease} setStreak={setStreak} />
 
     </div>
   )

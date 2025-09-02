@@ -33,3 +33,4 @@ protectedroute.delete("/deletebyid/:id", verifyToken, async (req, res) => {
     res.json({ message: "Comment deleted" });
 });
 
+module.exports = protectedroute

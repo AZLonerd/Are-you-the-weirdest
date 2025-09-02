@@ -3,6 +3,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import CommentItem from "./Comment";
 
+import { getValidAccessToken } from "../../utils/tokenUtils";
 const Topcomments = () => {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -62,19 +63,17 @@ const Topcomments = () => {
         async function postComment(currentToken) {
             return axios.put(
                 "http://localhost:8080/api/addparentcomment",
-                { content, questionId: id },
+                { content, questionId: id, userId: localStorage.getItem("userId") },
                 { headers: { Authorization: `Bearer ${currentToken}` } }
             );
         }
 
         try {
             const res = await postComment(token);
-
             setComments((prev) =>
                 prev.map((c) => (c.id === tempId ? { ...c, id: res.data.reply.id } : c))
             );
         } catch (err) {
-            // If token expired → refresh
             if (err.response?.status === 403 && refreshToken) {
                 try {
                     const refreshRes = await axios.post(
@@ -84,7 +83,6 @@ const Topcomments = () => {
                     const newAccessToken = refreshRes.data.accessToken;
                     localStorage.setItem("accessToken", newAccessToken);
 
-                    // retry with new token
                     const retryRes = await postComment(newAccessToken);
                     setComments((prev) =>
                         prev.map((c) =>
@@ -102,24 +100,51 @@ const Topcomments = () => {
         }
     }
 
-    if (loading) return <div>Loading comments…</div>;
-    if (error) return <div style={{ color: "red" }}>Error: {error}</div>;
+    if (loading)
+        return <div className="text-center text-gray-500 py-4">Loading comments…</div>;
+    if (error)
+        return (
+            <div className="text-center text-red-500 py-4 font-medium">
+                Error: {error}
+            </div>
+        );
 
     return (
-        <div>
-            <form onSubmit={addTopComment} style={{ marginBottom: 16 }}>
-                <input ref={inputRef} placeholder="Add a new comment..." />
-                <button type="submit">Submit</button>
-            </form>
+        <div className="max-w-2xl mx-auto mt-6 p-4 bg-white rounded-xl shadow-md border border-gray-200">
+            {getValidAccessToken() ?
+                <form onSubmit={addTopComment} className="flex gap-2 mb-6">
+                    <input
+                        ref={inputRef}
+                        placeholder="Add a new comment..."
+                        className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    />
+                    <button
+                        type="submit"
+                        className="px-4 py-2 bg-blue-500 text-white font-medium rounded-lg hover:bg-blue-600 transition-colors"
+                    >
+                        Submit
+                    </button>
+                </form>
+                : <div className="mb-6 text-center text-gray-500">
+                    <button
+                        onClick={() => navigate("/login")}
+                        className="text-blue-500 hover:underline"
+                    >
+                        Login to add a comment
+                    </button>
+                </div>
+            }
 
-            {comments.map((comment) => (
-                <CommentItem
-                    key={comment.id}
-                    comment={comment}
-                    refreshComments={fetchComments}
-                    setComments={setComments}
-                />
-            ))}
+            <div className="space-y-4">
+                {comments.map((comment) => (
+                    <CommentItem
+                        key={comment.id}
+                        comment={comment}
+                        refreshComments={fetchComments}
+                        setComments={setComments}
+                    />
+                ))}
+            </div>
         </div>
     );
 };

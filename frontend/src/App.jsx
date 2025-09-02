@@ -5,6 +5,7 @@ import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import React from 'react'
 import { Routes, Route } from "react-router-dom"
+import { useEffect } from 'react'
 //pages import 
 import Home from './pages/Home'
 import Login from './pages/Login'
@@ -13,7 +14,13 @@ import VoteQuestion from './pages/VoteQuestion'
 import Voteresult from './pages/Voteresult'
 import StartPage from "./pages/StartPage"
 
+import { getValidAccessToken, getValidRefreshToken } from './utils/tokenUtils'
 function App() {
+
+  useEffect(() => {
+    getValidAccessToken();
+    getValidRefreshToken();
+  }, []);
 
   return (
     <>

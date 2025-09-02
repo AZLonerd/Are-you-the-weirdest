@@ -28,7 +28,7 @@ authRoute.post("/signup", async (req, res) => {
             isVerified: false,
         });
 
-        // Nodemailer setup
+
         if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
             console.error("Missing email credentials in .env");
             return res.status(500).json({ message: "Email credentials not set" });

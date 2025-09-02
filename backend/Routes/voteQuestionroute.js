@@ -7,11 +7,13 @@ const db = require("../models")
 const Question = db.Question
 const voteQuestionroute = express.Router();
 const sequelize = db.sequelize;
+
+const rateLimiter = require("../Ratelimiter")
 //after user clicks next button after they see results of a vote
 // this api will be called, the backend will retrive the total 
 //number of questions from database and randomly pick one except for the current question
 
-voteQuestionroute.get("/question/handlenext/:questionid", async (req, res) => {
+voteQuestionroute.get("/question/handlenext/:questionid", rateLimiter({ secondsWindow: 30, allowedhits: 5 }), async (req, res) => {
     try {
         const questionid = req.params.questionid;
         //select count(*) from question
@@ -22,7 +24,7 @@ voteQuestionroute.get("/question/handlenext/:questionid", async (req, res) => {
         if (questionid === "initial") {
             const newQuestionnum = RandomQuestion(1, totalquestion, questionid)
             console.log("wow")
-            res.json({ nextQuestion: newQuestionnum, sucess: "true" })
+            return res.json({ nextQuestion: newQuestionnum, success: true }); // ✅ return
         }
 
         const newQuestionnum = RandomQuestion(1, totalquestion, questionid)
@@ -35,7 +37,7 @@ voteQuestionroute.get("/question/handlenext/:questionid", async (req, res) => {
 
 })
 
-voteQuestionroute.get("/question/:id", async (req, res) => {
+voteQuestionroute.get("/question/:id", rateLimiter({ secondsWindow: 60, allowedhits: 10 }), async (req, res) => {
     try {
         const questionid = Number(req.params.id);
         const results = await sequelize.query(
@@ -60,7 +62,7 @@ voteQuestionroute.get("/question/:id", async (req, res) => {
 //add vote count to option
 
 
-voteQuestionroute.post("/addvotecounttodb/:id", async (req, res) => {
+voteQuestionroute.post("/addvotecounttodb/:id", rateLimiter({ secondsWindow: 60, allowedhits: 10 }), async (req, res) => {
     const result = req.body.OptionAorB
     const questionid = Number(req.params.id);
 
@@ -95,7 +97,7 @@ voteQuestionroute.post("/addvotecounttodb/:id", async (req, res) => {
 
 })
 
-voteQuestionroute.post("/question/ifpercentageright/:id", async (req, res) => {
+voteQuestionroute.post("/question/ifpercentageright/:id", rateLimiter({ secondsWindow: 60, allowedhits: 10 }), async (req, res) => {
     const id = req.params.id;
 
     let percent = Number(req.body.percentage); // make sure it's a number

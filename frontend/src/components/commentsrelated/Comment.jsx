@@ -10,10 +10,8 @@ const CommentItem = ({ comment, refreshComments, setComments }) => {
 
     async function addReplyToBackend(e, parentId) {
         e.preventDefault();
-
         const token = localStorage.getItem("accessToken");
         const refreshToken = localStorage.getItem("refreshToken");
-
         if (!token && !refreshToken) return navigate("/login");
 
         const replyText = replyRef.current?.value;
@@ -39,7 +37,7 @@ const CommentItem = ({ comment, refreshComments, setComments }) => {
         async function postReply(currentToken) {
             return axios.post(
                 "http://localhost:8080/api/addreplytodb",
-                { content: replyText, parentId, questionId: id },
+                { content: replyText, parentId, questionId: id, userId: localStorage.getItem("userId") },
                 { headers: { Authorization: `Bearer ${currentToken}` } }
             );
         }
@@ -61,10 +59,7 @@ const CommentItem = ({ comment, refreshComments, setComments }) => {
         } catch (err) {
             if (err.response?.status === 403 && refreshToken) {
                 try {
-                    const refreshRes = await axios.post(
-                        "http://localhost:8080/auth/refresh",
-                        { refreshToken }
-                    );
+                    const refreshRes = await axios.post("http://localhost:8080/auth/refresh", { refreshToken });
                     const newAccessToken = refreshRes.data.accessToken;
                     localStorage.setItem("accessToken", newAccessToken);
 
@@ -93,57 +88,56 @@ const CommentItem = ({ comment, refreshComments, setComments }) => {
         }
     }
 
-    async function deleteComment(commentId) {
-        setComments((prev) => prev.filter((c) => c.id !== commentId));
-        try {
-            const token = localStorage.getItem("accessToken");
-            if (!token) return navigate("/login");
-
-            await axios.delete(`http://localhost:8080/api/deletebyid/${commentId}`, {
-                headers: { Authorization: `Bearer ${token}` },
-            });
-        } catch (err) {
-            console.error("Failed to delete comment:", err);
-            refreshComments();
-        }
-    }
-
     return (
-        <div style={{ marginLeft: comment.parentId ? 20 : 0, marginTop: 10 }}>
-            <p style={{ margin: 0, fontWeight: 600 }}>{comment.content}</p>
-            <p style={{ margin: 0, fontSize: 12, color: "#666" }}>
-                Likes: {comment.likeCount} · {new Date(comment.createdAt).toLocaleString()}
-            </p>
+        <div className={`ml-${comment.parentId ? "5" : "0"} mt-4`}>
+            <div className="p-4 bg-white shadow rounded-lg border border-gray-200">
+                <p className="text-gray-800 font-semibold">{comment.content}</p>
+                <p className="text-gray-500 text-sm mt-1">
+                    Likes: {comment.likeCount} · {new Date(comment.createdAt).toLocaleString()}
+                </p>
 
-            <button onClick={() => setShowReplyBox((prev) => !prev)}>
-                {showReplyBox ? "cancel" : "reply"}
-            </button>
-            <button
-                onClick={() => deleteComment(comment.id)}
-                style={{ marginLeft: 8, color: "red" }}
-            >
-                delete
-            </button>
+                <div className="mt-2 flex space-x-2">
+                    <button
+                        onClick={() => setShowReplyBox((prev) => !prev)}
+                        className="text-blue-500 hover:underline text-sm"
+                    >
+                        {showReplyBox ? "Cancel" : "Reply"}
+                    </button>
+                </div>
 
-            {showReplyBox && (
-                <form onSubmit={(e) => addReplyToBackend(e, comment.id)}>
-                    <input ref={replyRef} placeholder="enter reply here" style={{ display: "block", marginTop: 4 }} />
-                    <button type="submit">submit reply</button>
-                </form>
-            )}
-
-            <div style={{ marginTop: 10 }}>
-                {comment?.replies?.map((reply) => (
-                    <CommentItem
-                        key={reply.id}
-                        comment={reply}
-                        refreshComments={refreshComments}
-                        setComments={setComments}
-                    />
-                ))}
+                {showReplyBox && (
+                    <form onSubmit={(e) => addReplyToBackend(e, comment.id)} className="mt-2 flex flex-col space-y-2">
+                        <input
+                            ref={replyRef}
+                            placeholder="Enter reply here"
+                            className="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                        />
+                        <button
+                            type="submit"
+                            className="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600 transition-colors"
+                        >
+                            Submit Reply
+                        </button>
+                    </form>
+                )}
             </div>
+
+            {comment?.replies?.length > 0 && (
+                <div className="mt-2 ml-5 border-l border-gray-300 pl-4">
+                    {comment.replies.map((reply) => (
+                        <CommentItem
+                            key={reply.id}
+                            comment={reply}
+                            refreshComments={refreshComments}
+                            setComments={setComments}
+                        />
+                    ))}
+                </div>
+            )}
         </div>
     );
 };
 
 export default CommentItem;
+
+

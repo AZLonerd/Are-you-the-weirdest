@@ -1,40 +1,43 @@
 const express = require("express");
-
-const app = express();
-const cors = require("cors")
-
-
-const db = require("./models")
-
+const cors = require("cors");
+const { createClient } = require("redis");
 require("dotenv").config();
-const PORT = process.env.PORT
-const clientPORT = process.env.clientPORT
 
-const voteRoute = require("./Routes/voteQuestionroute")
-const commentsroute = require("./Routes/commentsRoute")
+const rateLimiter = require("./Ratelimiter")
+const app = express();
+const db = require("./models");
 
-const likeRoute = require("./Routes/likeRoute")
+const PORT = process.env.PORT;
+const clientPORT = process.env.clientPORT;
 
-const authRoute = require("./Routes/authRelated/Authentication")
-const authorizationRoute = require("./Routes/authRelated/Authorization")
-const refresh = require("./Routes/authRelated/Refreshtoken")
+// Routes
+const voteRoute = require("./Routes/voteQuestionroute");
+const commentsRoute = require("./Routes/commentsRoute");
+const likeRoute = require("./Routes/likeRoute");
+const authRoute = require("./Routes/authRelated/Authentication");
+const authorizationRoute = require("./Routes/authRelated/Authorization");
+const refresh = require("./Routes/authRelated/Refreshtoken");
 
-app.use(express.json())
-
-
+// Middleware
+app.use(express.json());
 app.use(cors({
-    origin: 5173,
+    origin: clientPORT, // must include protocol
     credentials: true,
-}))
+}));
 
-app.use("/api", voteRoute)
-app.use("/api", commentsroute)
-app.use("/api", likeRoute)
+app.use("/api", voteRoute);
+app.use("/api", commentsRoute);
+app.use("/api", likeRoute);
 
-app.use("/auth", authRoute)
-app.use("/auth", authorizationRoute)
-app.use("/auth", refresh)
+app.use("/auth", authRoute);
+app.use("/auth", authorizationRoute);
+app.use("/auth", refresh);
 
+
+
+app.get("/test-rate", rateLimiter({ secondsWindow: 30, allowedHits: 5 }), (req, res) => {
+    res.send(`Request #${req.requests} successful`);
+});
 
 db.sequelize.authenticate()
     .then(() => {
@@ -44,12 +47,10 @@ db.sequelize.authenticate()
         console.error("Unable to connect to the DB:", err);
     });
 
-
 db.sequelize.sync({ force: false }).then(() => {
     console.log("Database synced");
 
-    // Start server
     app.listen(PORT, () => {
-        console.log(`Server running on http://localhost:${PORT}`);
+        console.log(`🚀 Server running on http://localhost:${PORT}`);
     });
 });

@@ -1,29 +1,29 @@
-GET http://localhost:8080/api/getcommentsbyid/1
-
-
+### Request 1
+GET http://localhost:8080/test-rate
 ###
 
-GET http://localhost:8080/api/question/handlenext/1
-
+### Request 2
+GET http://localhost:8080/test-rate
 ###
-GET http://localhost:8080/api/question/2
 
+### Request 3
+GET http://localhost:8080/test-rate
 ###
-POST http://localhost:8080/api/addvotecounttodb/3 
-content-type: application/json
 
-{
-   "OptionAorB": "A"
-}
-
-
+### Request 4
+GET http://localhost:8080/test-rate
 ###
-POST http://localhost:8080/api/addreplytodb
-content-type: application/json
 
-{
-  "content": "isofs",
-  "parentId":2,
-  "questionId":1,
-  "userId":1
-}
+### Request 5
+GET http://localhost:8080/test-rate
+###
+
+### Request 6 (should trigger rate limit)
+GET http://localhost:8080/test-rate
+###
+
+
+
+
+
+

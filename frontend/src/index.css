@@ -7,6 +7,12 @@ body {
     height: 100vh;
 }
 
+.percentbar {
+    width: 25%;
+    height: 20px;
+    background-color: red
+}
+
 .btn {
     @apply px-4 py-2 rounded text-white font-semibold transition duration-300;
 }

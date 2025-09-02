@@ -19,12 +19,11 @@ const Login = () => {
                 password,
             });
 
-            // save tokens in localStorage
             localStorage.setItem("accessToken", res.data.accessToken);
             localStorage.setItem("refreshToken", res.data.refreshToken);
+            localStorage.setItem("userId", res.data.user.id)
 
-            // redirect after login
-            navigate("/"); // change to your protected page
+            navigate("/");
         } catch (err) {
             console.error("Login failed", err);
             setError(

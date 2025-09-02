@@ -4,7 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useState } from 'react';
 
 import useLifeStore from '../../pages/Store';
-const Checkresultbutton = ({ buttonselected, setIfmorevotedselected }) => {
+const Checkresultbutton = ({ buttonselected, setIfmorevotedselected, setStreak }) => {
     const navigate = useNavigate();
     const { id } = useParams();
 
@@ -13,8 +13,13 @@ const Checkresultbutton = ({ buttonselected, setIfmorevotedselected }) => {
 
     const [AorBpickedmore, setAorBpickedmore] = useState("")
 
+
+    const checkresultbtn = useLifeStore(state => state.checkresultbtn)
+    const togglecheckresultbtn = useLifeStore(state => state.togglecheckresultbtn)
+
     const message = useLifeStore(state => state.setMessage3)
 
+    const resetstreakmessage = useLifeStore(state => state.resetstreakmessage)
 
     function didUserselectmorepickedoption() {
         const morePicked = Aoptionpicked >= Boptionpicked ? "A" : "B";
@@ -24,10 +29,14 @@ const Checkresultbutton = ({ buttonselected, setIfmorevotedselected }) => {
         if (buttonselected === morePicked) {
             console.log(buttonselected);
             setIfmorevotedselected(true);
+
+            togglecheckresultbtn();
             console.log("more is being selected");
             return;
         } else {
             message()
+            setStreak()
+            resetstreakmessage()
             navigate(`/VoteQuestion/${id}/Stats`);
         }
     }
